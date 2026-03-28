@@ -1,0 +1,134 @@
+-- Xóa dữ liệu cũ để tránh lỗi trùng lặp ID (NẾU CẦN)
+-- TRUNCATE TABLE `chi_tiet_muon`;
+-- TRUNCATE TABLE `phieu_muon`;
+-- TRUNCATE TABLE `chi_tiet_nhap`;
+-- TRUNCATE TABLE `phieu_nhap`;
+-- SET FOREIGN_KEY_CHECKS = 0;
+-- TRUNCATE TABLE `thiet_bi`;
+-- TRUNCATE TABLE `nguoi_dung`;
+-- TRUNCATE TABLE `to_bo_mon`;
+-- SET FOREIGN_KEY_CHECKS = 1;
+
+-- ==========================================
+-- 1. Thêm 6 Tổ Bộ Môn
+-- ==========================================
+INSERT INTO `to_bo_mon` (`id`, `ten_to`, `mo_ta`, `created_at`, `updated_at`) VALUES
+(1, 'Thiết bị chung', 'Quản lý thiết bị Thiết bị chung', NOW(), NOW()),
+(2, 'Tổ Toán', 'Quản lý thiết bị Tổ Toán', NOW(), NOW()),
+(3, 'Tổ Lý', 'Quản lý thiết bị Tổ Lý', NOW(), NOW()),
+(4, 'Tổ Hóa', 'Quản lý thiết bị Tổ Hóa', NOW(), NOW()),
+(5, 'Tổ Sinh', 'Quản lý thiết bị Tổ Sinh', NOW(), NOW()),
+(6, 'Tổ Tin', 'Quản lý thiết bị Tổ Tin', NOW(), NOW());
+
+-- ==========================================
+-- 2. Thêm 13 Người Dùng (1 Admin, 6 Cán bộ, 6 Giáo viên)
+-- ==========================================
+INSERT INTO `nguoi_dung` (`id`, `ten`, `email`, `so_dien_thoai`, `password`, `vai_tro`, `to_bo_mon_id`, `created_at`, `updated_at`) VALUES
+(1, 'Quản trị viên', 'admin@school.edu.vn', '0123456789', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', NULL, NOW(), NOW()),
+(2, 'Cán bộ Thiết bị chung', 'cb_tbc@school.edu.vn', '0123456780', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'can_bo_thiet_bi', 1, NOW(), NOW()),
+(3, 'Giáo viên Thiết bị chung', 'gv_tbc@school.edu.vn', '0123456781', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'giao_vien', 1, NOW(), NOW()),
+(4, 'Cán bộ Tổ Toán', 'cb_toan@school.edu.vn', '0123456780', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'can_bo_thiet_bi', 2, NOW(), NOW()),
+(5, 'Giáo viên Tổ Toán', 'gv_toan@school.edu.vn', '0123456781', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'giao_vien', 2, NOW(), NOW()),
+(6, 'Cán bộ Tổ Lý', 'cb_ly@school.edu.vn', '0123456780', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'can_bo_thiet_bi', 3, NOW(), NOW()),
+(7, 'Giáo viên Tổ Lý', 'gv_ly@school.edu.vn', '0123456781', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'giao_vien', 3, NOW(), NOW()),
+(8, 'Cán bộ Tổ Hóa', 'cb_hoa@school.edu.vn', '0123456780', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'can_bo_thiet_bi', 4, NOW(), NOW()),
+(9, 'Giáo viên Tổ Hóa', 'gv_hoa@school.edu.vn', '0123456781', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'giao_vien', 4, NOW(), NOW()),
+(10, 'Cán bộ Tổ Sinh', 'cb_sinh@school.edu.vn', '0123456780', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'can_bo_thiet_bi', 5, NOW(), NOW()),
+(11, 'Giáo viên Tổ Sinh', 'gv_sinh@school.edu.vn', '0123456781', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'giao_vien', 5, NOW(), NOW()),
+(12, 'Cán bộ Tổ Tin', 'cb_tin@school.edu.vn', '0123456780', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'can_bo_thiet_bi', 6, NOW(), NOW()),
+(13, 'Giáo viên Tổ Tin', 'gv_tin@school.edu.vn', '0123456781', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'giao_vien', 6, NOW(), NOW());
+
+-- ==========================================
+-- 3. Thêm 90 Thiết bị (15 thiết bị mỗi tổ, chuẩn quy tắc sinh mã)
+-- ==========================================
+INSERT INTO `thiet_bi` (`ma_thiet_bi`, `ten_thiet_bi`, `to_bo_mon_id`, `phan_loai`, `trang_thai`, `created_at`, `updated_at`) VALUES
+('TBC-001-TN', 'Bộ dụng cụ thí nghiệm 1', 1, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TBC-002-TC', 'Máy chiếu đa năng 2', 1, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('TBC-003-TC', 'Máy chiếu đa năng 3', 1, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('TBC-004-TN', 'Bộ dụng cụ thí nghiệm 4', 1, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TBC-005-DH', 'Laptop Dell 5', 1, 'day_hoc', 'san_sang', NOW(), NOW()),
+('TBC-006-TC', 'Máy chiếu đa năng 6', 1, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('TBC-007-TC', 'Máy chiếu đa năng 7', 1, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('TBC-008-TC', 'Máy chiếu đa năng 8', 1, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('TBC-009-TN', 'Bộ dụng cụ thí nghiệm 9', 1, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TBC-010-TC', 'Máy chiếu đa năng 10', 1, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('TBC-011-TN', 'Bộ dụng cụ thí nghiệm 11', 1, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TBC-012-TN', 'Bộ dụng cụ thí nghiệm 12', 1, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TBC-013-TN', 'Bộ dụng cụ thí nghiệm 13', 1, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TBC-014-TC', 'Máy chiếu đa năng 14', 1, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('TBC-015-TN', 'Bộ dụng cụ thí nghiệm 15', 1, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TOAN-001-DH', 'Laptop Dell 1', 2, 'day_hoc', 'san_sang', NOW(), NOW()),
+('TOAN-002-TC', 'Máy chiếu đa năng 2', 2, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('TOAN-003-TC', 'Máy chiếu đa năng 3', 2, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('TOAN-004-TC', 'Máy chiếu đa năng 4', 2, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('TOAN-005-TC', 'Máy chiếu đa năng 5', 2, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('TOAN-006-TC', 'Máy chiếu đa năng 6', 2, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('TOAN-007-TN', 'Bộ dụng cụ thí nghiệm 7', 2, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TOAN-008-TN', 'Bộ dụng cụ thí nghiệm 8', 2, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TOAN-009-TC', 'Máy chiếu đa năng 9', 2, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('TOAN-010-TN', 'Bộ dụng cụ thí nghiệm 10', 2, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TOAN-011-TC', 'Máy chiếu đa năng 11', 2, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('TOAN-012-TN', 'Bộ dụng cụ thí nghiệm 12', 2, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TOAN-013-TN', 'Bộ dụng cụ thí nghiệm 13', 2, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TOAN-014-TN', 'Bộ dụng cụ thí nghiệm 14', 2, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TOAN-015-TN', 'Bộ dụng cụ thí nghiệm 15', 2, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('LY-001-DH', 'Laptop Dell 1', 3, 'day_hoc', 'san_sang', NOW(), NOW()),
+('LY-002-TC', 'Máy chiếu đa năng 2', 3, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('LY-003-DH', 'Laptop Dell 3', 3, 'day_hoc', 'san_sang', NOW(), NOW()),
+('LY-004-TN', 'Bộ dụng cụ thí nghiệm 4', 3, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('LY-005-DH', 'Laptop Dell 5', 3, 'day_hoc', 'san_sang', NOW(), NOW()),
+('LY-006-TC', 'Máy chiếu đa năng 6', 3, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('LY-007-TC', 'Máy chiếu đa năng 7', 3, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('LY-008-TN', 'Bộ dụng cụ thí nghiệm 8', 3, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('LY-009-DH', 'Laptop Dell 9', 3, 'day_hoc', 'san_sang', NOW(), NOW()),
+('LY-010-DH', 'Laptop Dell 10', 3, 'day_hoc', 'san_sang', NOW(), NOW()),
+('LY-011-DH', 'Laptop Dell 11', 3, 'day_hoc', 'san_sang', NOW(), NOW()),
+('LY-012-TC', 'Máy chiếu đa năng 12', 3, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('LY-013-TC', 'Máy chiếu đa năng 13', 3, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('LY-014-DH', 'Laptop Dell 14', 3, 'day_hoc', 'san_sang', NOW(), NOW()),
+('LY-015-TC', 'Máy chiếu đa năng 15', 3, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('HOA-001-TC', 'Máy chiếu đa năng 1', 4, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('HOA-002-DH', 'Laptop Dell 2', 4, 'day_hoc', 'san_sang', NOW(), NOW()),
+('HOA-003-TC', 'Máy chiếu đa năng 3', 4, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('HOA-004-DH', 'Laptop Dell 4', 4, 'day_hoc', 'san_sang', NOW(), NOW()),
+('HOA-005-DH', 'Laptop Dell 5', 4, 'day_hoc', 'san_sang', NOW(), NOW()),
+('HOA-006-TN', 'Bộ dụng cụ thí nghiệm 6', 4, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('HOA-007-DH', 'Laptop Dell 7', 4, 'day_hoc', 'san_sang', NOW(), NOW()),
+('HOA-008-TC', 'Máy chiếu đa năng 8', 4, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('HOA-009-TN', 'Bộ dụng cụ thí nghiệm 9', 4, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('HOA-010-DH', 'Laptop Dell 10', 4, 'day_hoc', 'san_sang', NOW(), NOW()),
+('HOA-011-TN', 'Bộ dụng cụ thí nghiệm 11', 4, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('HOA-012-TC', 'Máy chiếu đa năng 12', 4, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('HOA-013-DH', 'Laptop Dell 13', 4, 'day_hoc', 'san_sang', NOW(), NOW()),
+('HOA-014-TC', 'Máy chiếu đa năng 14', 4, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('HOA-015-TN', 'Bộ dụng cụ thí nghiệm 15', 4, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('SINH-001-DH', 'Laptop Dell 1', 5, 'day_hoc', 'san_sang', NOW(), NOW()),
+('SINH-002-TN', 'Bộ dụng cụ thí nghiệm 2', 5, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('SINH-003-TN', 'Bộ dụng cụ thí nghiệm 3', 5, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('SINH-004-DH', 'Laptop Dell 4', 5, 'day_hoc', 'san_sang', NOW(), NOW()),
+('SINH-005-TN', 'Bộ dụng cụ thí nghiệm 5', 5, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('SINH-006-TC', 'Máy chiếu đa năng 6', 5, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('SINH-007-TN', 'Bộ dụng cụ thí nghiệm 7', 5, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('SINH-008-TC', 'Máy chiếu đa năng 8', 5, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('SINH-009-TC', 'Máy chiếu đa năng 9', 5, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('SINH-010-TN', 'Bộ dụng cụ thí nghiệm 10', 5, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('SINH-011-TC', 'Máy chiếu đa năng 11', 5, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('SINH-012-DH', 'Laptop Dell 12', 5, 'day_hoc', 'san_sang', NOW(), NOW()),
+('SINH-013-TC', 'Máy chiếu đa năng 13', 5, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('SINH-014-TC', 'Máy chiếu đa năng 14', 5, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('SINH-015-TC', 'Máy chiếu đa năng 15', 5, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('TIN-001-DH', 'Laptop Dell 1', 6, 'day_hoc', 'san_sang', NOW(), NOW()),
+('TIN-002-DH', 'Laptop Dell 2', 6, 'day_hoc', 'san_sang', NOW(), NOW()),
+('TIN-003-DH', 'Laptop Dell 3', 6, 'day_hoc', 'san_sang', NOW(), NOW()),
+('TIN-004-TN', 'Bộ dụng cụ thí nghiệm 4', 6, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TIN-005-DH', 'Laptop Dell 5', 6, 'day_hoc', 'san_sang', NOW(), NOW()),
+('TIN-006-TC', 'Máy chiếu đa năng 6', 6, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('TIN-007-DH', 'Laptop Dell 7', 6, 'day_hoc', 'san_sang', NOW(), NOW()),
+('TIN-008-DH', 'Laptop Dell 8', 6, 'day_hoc', 'san_sang', NOW(), NOW()),
+('TIN-009-TC', 'Máy chiếu đa năng 9', 6, 'trinh_chieu', 'san_sang', NOW(), NOW()),
+('TIN-010-TN', 'Bộ dụng cụ thí nghiệm 10', 6, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TIN-011-DH', 'Laptop Dell 11', 6, 'day_hoc', 'san_sang', NOW(), NOW()),
+('TIN-012-TN', 'Bộ dụng cụ thí nghiệm 12', 6, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TIN-013-TN', 'Bộ dụng cụ thí nghiệm 13', 6, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TIN-014-TN', 'Bộ dụng cụ thí nghiệm 14', 6, 'thi_nghiem', 'san_sang', NOW(), NOW()),
+('TIN-015-TC', 'Máy chiếu đa năng 15', 6, 'trinh_chieu', 'san_sang', NOW(), NOW());
