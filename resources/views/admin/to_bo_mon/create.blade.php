@@ -10,7 +10,7 @@
             <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Thêm Tổ Bộ Môn Mới</h1>
             <p class="text-sm text-slate-500 mt-1">Tạo mới một khoa, phòng ban hoặc tổ chuyên môn.</p>
         </div>
-        <a href="{{ route('admin.to-bo-mon.index') }}" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors bg-white px-4 py-2 rounded-lg border border-slate-200 shadow-sm">
+        <a href="{{ route('admin.to_bo_mon.index') }}" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors bg-white px-4 py-2 rounded-lg border border-slate-200 shadow-sm">
             <i class="fa-solid fa-arrow-left"></i> Trở về
         </a>
     </div>
@@ -29,7 +29,7 @@
         </div>
     @endif
 
-    <form action="{{ route('admin.to-bo-mon.store') }}" method="POST" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <form action="{{ route('admin.to_bo_mon.store') }}" method="POST" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         @csrf
         
         <div class="lg:col-span-4">
@@ -69,7 +69,7 @@
             </div>
 
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-3">
-                <a href="{{ route('admin.to-bo-mon.index') }}" class="px-5 py-2 text-slate-600 bg-white border border-slate-300 text-sm font-semibold rounded-lg hover:bg-slate-100 transition-colors">
+                <a href="{{ route('admin.to_bo_mon.index') }}" class="px-5 py-2 text-slate-600 bg-white border border-slate-300 text-sm font-semibold rounded-lg hover:bg-slate-100 transition-colors">
                     Hủy bỏ
                 </a>
                 <button type="submit" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors flex items-center gap-2">

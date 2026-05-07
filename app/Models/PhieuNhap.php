@@ -38,7 +38,7 @@ final class PhieuNhap extends Model
 
     public function thietBis(): BelongsToMany
     {
-        return $this->belongsToMany(ThietBi::class, 'chi_tiet_nhap');
+        return $this->belongsToMany(ThietBi::class, 'chi_tiet_nhap')
+                    ->withPivot('nuoc_san_xuat', 'don_vi_tinh', 'don_gia');
     }
 }
-

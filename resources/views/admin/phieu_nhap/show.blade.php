@@ -6,7 +6,7 @@
 <div class="max-w-4xl mx-auto space-y-6">
     
     <div class="flex justify-between items-center no-print">
-        <a href="{{ route('admin.phieu-nhap.index') }}" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors shadow-sm inline-block">
+        <a href="{{ route('admin.phieu_nhap.index') }}" class="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors shadow-sm inline-block">
             &larr; Quay lại danh sách
         </a>
         <button onclick="window.print()" class="px-5 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors shadow-sm inline-block">
@@ -35,9 +35,9 @@
 
         <div class="mb-6 text-[15px] text-slate-900 leading-loose">
             <p><span class="font-semibold">Người lập phiếu:</span> {{ $phieuNhap->nguoiDung->ten ?? '......................................................................' }}</p>
-            <p><span class="font-semibold">Bộ phận / Tổ chuyên môn nhận:</span> {{ $phieuNhap->toBoMon->ten_to ?? '......................................................................' }}</p>
+            <p><span class="font-semibold">Tổ chuyên môn nhận:</span> {{ $phieuNhap->toBoMon->ten_to ?? '......................................................................' }}</p>
             <p><span class="font-semibold">Ngày nhập kho thực tế:</span> {{ \Carbon\Carbon::parse($phieuNhap->ngay_nhap)->format('d/m/Y') }}</p>
-            <p><span class="font-semibold">Lý do / Nguồn gốc nhập:</span> {{ $phieuNhap->ghi_chu ?: '................................................................................................................' }}</p>
+            <p><span class="font-semibold">Nguồn gốc nhập:</span> {{ $phieuNhap->ghi_chu ?: '................................................................................................................' }}</p>
         </div>
 
         <div class="mb-8">
@@ -46,10 +46,12 @@
                 <thead>
                     <tr class="bg-slate-100 text-slate-900 text-[14px]">
                         <th class="border border-slate-900 px-3 py-2 text-center w-12">STT</th>
-                        <th class="border border-slate-900 px-3 py-2 text-center w-32">Mã TB</th>
+                        <th class="border border-slate-900 px-3 py-2 text-center w-28">Mã TB</th>
                         <th class="border border-slate-900 px-3 py-2 text-center">Tên thiết bị tài sản</th>
-                        <th class="border border-slate-900 px-3 py-2 text-center w-40">Phân loại</th>
-                        <th class="border border-slate-900 px-3 py-2 text-center w-32">Tình trạng</th>
+                        <th class="border border-slate-900 px-3 py-2 text-center w-32">Phân loại</th>
+                        <th class="border border-slate-900 px-3 py-2 text-center w-20">ĐVT</th>
+                        <th class="border border-slate-900 px-3 py-2 text-center w-28">Nước SX</th>
+                        <th class="border border-slate-900 px-3 py-2 text-center w-32">Đơn giá</th>
                     </tr>
                 </thead>
                 <tbody class="text-slate-900 text-[15px]">
@@ -59,11 +61,22 @@
                         <td class="border border-slate-900 px-3 py-2 font-mono text-center">{{ $tb->ma_thiet_bi }}</td>
                         <td class="border border-slate-900 px-3 py-2">{{ $tb->ten_thiet_bi }}</td>
                         <td class="border border-slate-900 px-3 py-2 text-center">{{ $tb->phan_loai->label() }}</td>
-                        <td class="border border-slate-900 px-3 py-2 text-center">{{ $tb->trang_thai->label() ?? 'Sẵn sàng' }}</td>
+                        
+                        <td class="border border-slate-900 px-3 py-2 text-center">
+                            {{ \App\Enums\DonViTinhEnum::tryFrom($tb->pivot->don_vi_tinh)?->label() ?? 'Cái' }}
+                        </td>
+                        
+                        <td class="border border-slate-900 px-3 py-2 text-center">
+                            {{ $tb->pivot->nuoc_san_xuat ?: '---' }}
+                        </td>
+                        
+                        <td class="border border-slate-900 px-3 py-2 text-right font-semibold">
+                            {{ number_format($tb->pivot->don_gia ?? 0, 0, ',', '.') }} đ
+                        </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="border border-slate-900 px-3 py-6 text-center text-slate-600 italic">Chưa có thiết bị nào trong danh sách.</td>
+                        <td colspan="7" class="border border-slate-900 px-3 py-6 text-center text-slate-600 italic">Chưa có thiết bị nào trong danh sách.</td>
                     </tr>
                     @endforelse
                 </tbody>

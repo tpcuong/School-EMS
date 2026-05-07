@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Enums\TrangThaiThietBiEnum;
 use App\Enums\PhanLoaiThietBiEnum;
+use App\Enums\DonViTinhEnum; // Bổ sung Enum Đơn vị tính
 use App\Models\ThietBi;
 use App\Models\ToBoMon;
 use Illuminate\Http\Request;
@@ -25,6 +26,7 @@ class ThietBiController extends Controller
         
         $query = ThietBi::with('toBoMon');
 
+        // PHÂN QUYỀN HIỂN THỊ: Nếu là cán bộ thiết bị, tự động giới hạn chỉ hiển thị thiết bị của Tổ đang quản lý
         if ($user->vai_tro->value !== 'admin') {
             $query->where('to_bo_mon_id', $user->to_bo_mon_id);
         }
@@ -46,10 +48,8 @@ class ThietBiController extends Controller
             ->withQueryString();
 
         if ($user->vai_tro->value === 'admin') {
-            // Admin thấy tất cả
             $toBoMons = ToBoMon::orderBy('ten_to')->get();
         } else {
-            // Cán bộ chỉ thấy đúng tên tổ của mình trong ô thả xuống
             $toBoMons = ToBoMon::where('id', $user->to_bo_mon_id)->get();
         }
 
@@ -58,16 +58,17 @@ class ThietBiController extends Controller
 
     public function create()
     {
-        // BẢO MẬT BACK-END: Chặn truy cập nếu không phải Admin
+        // BẢO MẬT KÉP: Chặn đứng truy cập trực tiếp bằng URL nếu người thao tác không phải là Admin
         abort_if(auth()->user()->vai_tro->value !== 'admin', 403, 'Chỉ Quản trị viên mới có quyền thêm thiết bị.');
 
         $toBoMons = ToBoMon::orderBy('ten_to')->get();
-        return view('admin.thiet_bi.create', compact('toBoMons'));
+        $donViTinhs = DonViTinhEnum::cases(); // Lấy danh sách Enum để gửi ra giao diện
+        
+        return view('admin.thiet_bi.create', compact('toBoMons', 'donViTinhs'));
     }
 
     public function store(Request $request)
     {
-        // BẢO MẬT BACK-END
         abort_if(auth()->user()->vai_tro->value !== 'admin', 403, 'Chỉ Quản trị viên mới có quyền thêm thiết bị.');
 
         $validated = $request->validate([
@@ -76,36 +77,38 @@ class ThietBiController extends Controller
             'phan_loai' => ['required', new Enum(PhanLoaiThietBiEnum::class)],
             'to_bo_mon_id' => 'required|exists:to_bo_mon,id',
             'trang_thai' => ['required', new Enum(TrangThaiThietBiEnum::class)],
+            
+            // Validate thêm 2 cột mới
+            'nuoc_san_xuat' => 'nullable|string|max:100',
+            'don_vi_tinh' => ['required', new Enum(DonViTinhEnum::class)],
         ], [
             'ma_thiet_bi.unique' => 'Mã thiết bị này đã tồn tại trong hệ thống.',
         ]);
 
         ThietBi::create($validated);
 
-        return redirect()->route('admin.thiet-bi.index')->with('success', 'Thêm thiết bị thành công!');
+        return redirect()->route('admin.thiet_bi.index')->with('success', 'Thêm thiết bị thành công!');
     }
 
     public function show(string $id)
     {
-        $thietBi = \App\Models\ThietBi::with('toBoMon')->findOrFail($id);
-        
-        // Bất kỳ ai (Admin, Cán bộ, Giáo viên) cũng có thể xem chi tiết nên không cần chặn
+        $thietBi = ThietBi::with('toBoMon')->findOrFail($id);
         return view('admin.thiet_bi.show', compact('thietBi'));
     }
 
     public function edit(string $id)
     {
-        // BẢO MẬT BACK-END
         abort_if(auth()->user()->vai_tro->value !== 'admin', 403, 'Chỉ Quản trị viên mới có quyền chỉnh sửa thiết bị.');
 
         $thietBi = ThietBi::findOrFail($id);
         $toBoMons = ToBoMon::orderBy('ten_to')->get();
-        return view('admin.thiet_bi.edit', compact('thietBi', 'toBoMons'));
+        $donViTinhs = DonViTinhEnum::cases(); // Lấy danh sách Enum để gửi ra giao diện
+        
+        return view('admin.thiet_bi.edit', compact('thietBi', 'toBoMons', 'donViTinhs'));
     }
 
     public function update(Request $request, string $id)
     {
-        // BẢO MẬT BACK-END
         abort_if(auth()->user()->vai_tro->value !== 'admin', 403, 'Chỉ Quản trị viên mới có quyền chỉnh sửa thiết bị.');
 
         $thietBi = ThietBi::findOrFail($id);
@@ -116,22 +119,22 @@ class ThietBiController extends Controller
             'phan_loai' => ['required', new Enum(PhanLoaiThietBiEnum::class)],
             'to_bo_mon_id' => 'required|exists:to_bo_mon,id',
             'trang_thai' => ['required', new Enum(TrangThaiThietBiEnum::class)],
-        ], [
-            'ma_thiet_bi.unique' => 'Mã thiết bị này đã bị trùng lặp.',
+            'nuoc_san_xuat' => 'nullable|string|max:100',
+            'don_vi_tinh' => ['required', new Enum(DonViTinhEnum::class)],
         ]);
 
         $thietBi->update($validated);
 
-        return redirect()->route('admin.thiet-bi.index')->with('success', 'Cập nhật thiết bị thành công!');
+        return redirect()->route('admin.thiet_bi.index')->with('success', 'Cập nhật thiết bị thành công!');
     }
 
     public function destroy(string $id)
     {
-        // BẢO MẬT BACK-END
         abort_if(auth()->user()->vai_tro->value !== 'admin', 403, 'Chỉ Quản trị viên mới có quyền xóa thiết bị.');
 
         $thietBi = ThietBi::findOrFail($id);
         
+        // RÀNG BUỘC TOÀN VẸN: Khóa chức năng xóa nếu thiết bị đã có trong Phiếu Mượn hoặc Phiếu Nhập
         if ($thietBi->phieuMuons()->count() > 0 || $thietBi->phieuNhaps()->count() > 0) {
             return back()->with('error', 'Không thể xóa vì thiết bị này đã có lịch sử mượn/trả hoặc nhập kho!');
         }

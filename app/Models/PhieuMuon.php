@@ -22,13 +22,13 @@ final class PhieuMuon extends Model
         'nguoi_duyet_id',
         'trang_thai',
         'ngay_muon',
-        'ngay_hen_tra',
+        'ngay_tra',
     ];
 
     protected $casts = [
         'trang_thai' => TrangThaiPhieuMuonEnum::class,
         'ngay_muon' => 'datetime',
-        'ngay_hen_tra' => 'datetime',
+        'ngay_tra' => 'datetime',
     ];
 
     public function nguoiMuon(): BelongsTo
@@ -48,7 +48,7 @@ final class PhieuMuon extends Model
 
     public function thietBis(): BelongsToMany
     {
-        return $this->belongsToMany(ThietBi::class, 'chi_tiet_muon');
+        return $this->belongsToMany(ThietBi::class, 'chi_tiet_muon')->withPivot('ly_do');
     }
 }
 

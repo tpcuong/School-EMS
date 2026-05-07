@@ -30,7 +30,7 @@ class NguoiDungController extends Controller
                 $query->where('vai_tro', $locVaiTro);
             })
             ->orderByDesc('id')
-            ->paginate(10)
+            ->paginate(15)
             ->withQueryString();
 
         return view('admin.nguoi_dung.index', compact('nguoiDungs', 'search', 'locVaiTro'));
@@ -53,17 +53,20 @@ class NguoiDungController extends Controller
             'to_bo_mon_id' => 'nullable|exists:to_bo_mon,id',
         ]);
 
+        // LOGIC PHÂN QUYỀN: Admin là quyền toàn hệ thống nên không gán Tổ bộ môn. 
+        // Ngược lại, Cán bộ & Giáo viên bắt buộc phải có Tổ bộ môn.
         if ($validated['vai_tro'] === VaiTroEnum::ADMIN->value) {
             $validated['to_bo_mon_id'] = null;
         } elseif (empty($validated['to_bo_mon_id'])) {
             return back()->withInput()->with('error', 'Cán bộ hoặc Giáo viên bắt buộc phải thuộc một Tổ bộ môn.');
         }
 
+        // BẢO MẬT: Băm mật khẩu (Hash Password) trước khi lưu vào Database
         $validated['password'] = Hash::make($validated['password']);
 
         NguoiDung::create($validated);
 
-        return redirect()->route('admin.nguoi-dung.index')->with('success', 'Tạo tài khoản người dùng thành công!');
+        return redirect()->route('admin.nguoi_dung.index')->with('success', 'Tạo tài khoản người dùng thành công!');
     }
 
     public function show(string $id)
@@ -98,6 +101,7 @@ class NguoiDungController extends Controller
             return back()->withInput()->with('error', 'Cán bộ hoặc Giáo viên bắt buộc phải thuộc một Tổ bộ môn.');
         }
 
+        // CHỈNH SỬA MẬT KHẨU: Chỉ Hash và cập nhật nếu người dùng nhập mật khẩu mới. Nếu bỏ trống thì giữ nguyên mk cũ.
         if (!empty($validated['password'])) {
             $validated['password'] = Hash::make($validated['password']);
         } else {
@@ -106,23 +110,39 @@ class NguoiDungController extends Controller
 
         $nguoiDung->update($validated);
 
-        return redirect()->route('admin.nguoi-dung.index')->with('success', 'Cập nhật tài khoản thành công!');
+        return redirect()->route('admin.nguoi_dung.index')->with('success', 'Cập nhật tài khoản thành công!');
     }
 
     public function destroy(string $id)
     {
         $nguoiDung = NguoiDung::findOrFail($id);
         
+        // RÀNG BUỘC: Không cho phép Admin tự xóa tài khoản đang đăng nhập của chính mình
         if ($nguoiDung->id === Auth::id()) {
             return back()->with('error', 'Bạn không thể tự xóa tài khoản của chính mình!');
         }
 
+        // RÀNG BUỘC TOÀN VẸN: Khóa chức năng xóa nếu người dùng này đã từng mượn thiết bị hoặc đã từng duyệt phiếu
         if ($nguoiDung->phieuMuonsCuaToi()->count() > 0 || $nguoiDung->phieuDuyets()->count() > 0) {
             return back()->with('error', 'Không thể xóa vì người dùng này đã có lịch sử mượn/duyệt thiết bị!');
         }
 
         $nguoiDung->delete();
 
-        return redirect()->route('admin.nguoi-dung.index')->with('success', 'Đã xóa tài khoản người dùng!');
+        return redirect()->route('admin.nguoi_dung.index')->with('success', 'Đã xóa tài khoản người dùng!');
+    }
+    public function resetPassword(string $id)
+    {
+        // BẢO MẬT: Chỉ Admin tối cao mới được quyền reset mật khẩu của người khác
+        abort_if(auth()->user()->vai_tro->value !== 'admin', 403, 'Chỉ Quản trị viên mới có quyền reset mật khẩu.');
+
+        $nguoiDung = NguoiDung::findOrFail($id);
+        
+        // NGHIỆP VỤ: Đặt lại mật khẩu mặc định là 123456
+        $nguoiDung->update([
+            'password' => Hash::make('123456')
+        ]);
+
+        return back()->with('success', 'Đã khôi phục mật khẩu tài khoản của ' . $nguoiDung->ten . ' về mặc định: 123456');
     }
 }

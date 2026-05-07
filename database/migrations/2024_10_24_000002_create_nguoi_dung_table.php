@@ -19,6 +19,8 @@ return new class extends Migration
             $table->string('password');
             $table->enum('vai_tro', ['admin', 'can_bo_thiet_bi', 'giao_vien']);
             $table->foreignId('to_bo_mon_id')->nullable()->constrained('to_bo_mon')->restrictOnDelete();
+
+            $table->rememberToken();      
             $table->timestamps();
         });
     }
@@ -31,4 +33,3 @@ return new class extends Migration
         Schema::dropIfExists('nguoi_dung');
     }
 };
-

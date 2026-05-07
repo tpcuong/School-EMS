@@ -67,7 +67,9 @@
                         <input type="checkbox" name="remember" x-model="remember" class="w-5 h-5 rounded-lg border-slate-300 text-emerald-600 focus:ring-emerald-500 shadow-sm">
                         <span class="ml-3 text-sm font-semibold text-slate-700">Ghi nhớ đăng nhập</span>
                     </label>
-                    <a href="#" class="text-sm font-semibold text-blue-600 hover:text-blue-700 transition-colors">Quên mật khẩu?</a>
+                    <button type="button" onclick="document.getElementById('forgotModal').classList.remove('hidden')" class="text-sm font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-all">
+                        Quên mật khẩu?
+                    </button>
                 </div>
 
                 <button type="submit" 
@@ -83,10 +85,44 @@
                 </button>
             </form>
         </div>
+        <div id="forgotModal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+            <div class="flex items-end justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+                
+                <div class="fixed inset-0 transition-opacity bg-slate-900/50 backdrop-blur-sm" aria-hidden="true" onclick="document.getElementById('forgotModal').classList.add('hidden')"></div>
 
+                <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+                <div class="relative z-10 inline-block px-4 pt-5 pb-4 overflow-hidden text-left align-bottom transition-all transform bg-white rounded-3xl shadow-2xl sm:my-8 sm:align-middle sm:max-w-sm sm:w-full sm:p-6 border border-slate-100">
+                    <div>
+                        <div class="flex items-center justify-center w-14 h-14 mx-auto bg-blue-50 rounded-full border border-blue-100 shadow-inner">
+                            <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            </svg>
+                        </div>
+                        
+                        <div class="mt-4 text-center sm:mt-5">
+                            <h3 class="text-xl font-bold leading-6 text-slate-900 tracking-tight" id="modal-title">Khôi phục mật khẩu</h3>
+                            <div class="mt-3">
+                                <p class="text-sm text-slate-500 leading-relaxed">
+                                    Vì lý do bảo mật dữ liệu của nhà trường, hệ thống không hỗ trợ tự đặt lại mật khẩu từ xa. <br><br>
+                                    Thầy/Cô vui lòng liên hệ <strong class="text-slate-800">Quản trị viên</strong> hoặc <strong class="text-slate-800">Cán bộ phụ trách hệ thống</strong> để được cấp lại mật khẩu mới.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 sm:mt-7">
+                        <button type="button" onclick="document.getElementById('forgotModal').classList.add('hidden')" class="inline-flex justify-center w-full px-4 py-3 text-sm font-bold text-white transition-all bg-blue-600 border border-transparent rounded-xl shadow-lg hover:shadow-blue-500/30 hover:bg-blue-700 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            Đã hiểu
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="text-center text-xs text-slate-500 space-y-1">
             <p>&copy; 2026 School EMS. Hệ thống quản lý thiết bị trường học.</p>
         </div>
     </div>
+    
 </body>
 </html>

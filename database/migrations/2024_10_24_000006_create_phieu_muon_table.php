@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignId('nguoi_duyet_id')->nullable()->constrained('nguoi_dung')->nullOnDelete();
             $table->enum('trang_thai', ['cho_duyet', 'da_duyet', 'tu_choi', 'da_tra'])->default('cho_duyet');
             $table->dateTime('ngay_muon');
-            $table->dateTime('ngay_hen_tra');
+            $table->dateTime('ngay_tra')->nullable();
             $table->timestamps();
         });
     }

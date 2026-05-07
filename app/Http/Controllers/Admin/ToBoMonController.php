@@ -13,14 +13,15 @@ class ToBoMonController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search');
-        
+
         $toBoMons = ToBoMon::query()
             ->when($search, function ($query, $search) {
                 $query->where('ten_to', 'like', "%{$search}%")
                       ->orWhere('mo_ta', 'like', "%{$search}%");
             })
             ->orderByDesc('id')
-            ->paginate(10);
+            ->paginate(15)
+            ->withQueryString(); 
 
         return view('admin.to_bo_mon.index', compact('toBoMons', 'search'));
     }
@@ -35,46 +36,43 @@ class ToBoMonController extends Controller
         $validated = $request->validate([
             'ten_to' => 'required|string|max:255|unique:to_bo_mon,ten_to',
             'mo_ta' => 'nullable|string',
-        ], [
-            'ten_to.required' => 'Vui lòng nhập tên tổ bộ môn.',
-            'ten_to.unique' => 'Tên tổ bộ môn này đã tồn tại.',
         ]);
 
         ToBoMon::create($validated);
 
-        // Chuyển hướng về trang danh sách thay vì back()
-        return redirect()->route('admin.to-bo-mon.index')
-                         ->with('success', 'Thêm tổ bộ môn thành công!');
+        return redirect()->route('admin.to_bo_mon.index')->with('success', 'Thêm tổ bộ môn thành công!');
     }
 
-    // Bổ sung hàm edit trả về view chỉnh sửa
-    public function edit(ToBoMon $toBoMon)
+    public function edit(string $id) 
     {
+        $toBoMon = ToBoMon::findOrFail($id);
         return view('admin.to_bo_mon.edit', compact('toBoMon'));
     }
 
-    public function update(Request $request, ToBoMon $toBoMon)
+    public function update(Request $request, string $id) 
     {
+        $toBoMon = ToBoMon::findOrFail($id);
+
         $validated = $request->validate([
             'ten_to' => 'required|string|max:255|unique:to_bo_mon,ten_to,' . $toBoMon->id,
             'mo_ta' => 'nullable|string',
-        ], [
-            'ten_to.required' => 'Vui lòng nhập tên tổ bộ môn.',
-            'ten_to.unique' => 'Tên tổ bộ môn này đã tồn tại.',
         ]);
 
         $toBoMon->update($validated);
 
-        // Chuyển hướng về trang danh sách thay vì back()
-        return redirect()->route('admin.to-bo-mon.index')
-                         ->with('success', 'Cập nhật tổ bộ môn thành công!');
+        return redirect()->route('admin.to_bo_mon.index')->with('success', 'Cập nhật tổ bộ môn thành công!');
     }
 
-    public function destroy(ToBoMon $toBoMon)
+    public function destroy(string $id) 
     {
-        // Kiểm tra logic trước khi xóa
-        if ($toBoMon->nguoiDungs()->count() > 0 || $toBoMon->thietBis()->count() > 0) {
-            return back()->with('error', 'Không thể xóa vì tổ này đang có giáo viên hoặc thiết bị!');
+        $toBoMon = ToBoMon::findOrFail($id);
+ 
+        // Không cho phép xóa Tổ bộ môn nếu đang có tài khoản, thiết bị hoặc phiếu gắn với tổ này.
+        if ($toBoMon->nguoiDungs()->count() > 0 || 
+            $toBoMon->thietBis()->count() > 0 || 
+            $toBoMon->phieuNhaps()->count() > 0 || 
+            $toBoMon->phieuMuons()->count() > 0) {
+            return back()->with('error', 'Không thể xóa vì tổ này đang chứa dữ liệu liên quan (Giáo viên/Thiết bị/Phiếu)!');
         }
 
         $toBoMon->delete();
