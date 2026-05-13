@@ -7,7 +7,7 @@ namespace App\Enums;
 enum TrangThaiPhieuMuonEnum: string
 {
     case CHO_DUYET = 'cho_duyet';
-    case DA_DUYET = 'da_duyet'; 
+    case DA_DUYET = 'da_duyet';
     case TU_CHOI = 'tu_choi';
     case DA_TRA = 'da_tra';
 
@@ -15,7 +15,7 @@ enum TrangThaiPhieuMuonEnum: string
     {
         return match($this) {
             self::CHO_DUYET => 'Chờ duyệt',
-            self::DA_DUYET => 'Đang mượn', 
+            self::DA_DUYET => 'Đang mượn',
             self::TU_CHOI => 'Bị từ chối',
             self::DA_TRA => 'Đã trả',
         };

@@ -42,7 +42,7 @@
             <div class="absolute -top-24 -right-24 w-96 h-96 bg-blue-400/30 blur-3xl rounded-full group-hover:bg-blue-400/40 transition-colors duration-700"></div>
             <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-indigo-500/30 blur-3xl rounded-full"></div>
             
-            <div class="absolute bottom-6 right-6 text-white/10 group-hover:scale-110 group-hover:-rotate-12 transition-transform duration-700">
+            <div class="absolute bottom-6 right-6 text-white/10 transition-transform duration-700">
                 <i class="fa-solid fa-boxes-stacked text-8xl sm:text-[10rem]"></i>
             </div>
             
@@ -57,8 +57,8 @@
                     </p>
                 </div>
                 
-                <a href="{{ route('portal.phieu_muon.create') }}" class="group/btn inline-flex items-center justify-center bg-white text-blue-700 px-7 py-4 rounded-2xl font-black text-sm shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:shadow-[0_8px_30px_rgba(255,255,255,0.2)] hover:bg-blue-50 transition-all duration-300 hover:-translate-y-1">
-                    <i class="fa-solid fa-plus mr-3 group-hover/btn:rotate-90 transition-transform duration-300"></i> Tạo Phiếu Mượn
+                <a href="{{ route('portal.phieu_muon.create') }}" class="group/btn inline-flex items-center justify-center bg-white text-blue-700 px-7 py-4 rounded-2xl font-black text-sm shadow-[0_8px_30px_rgb(0,0,0,0.12)] hover:bg-blue-50 transition-all duration-300 hover:-translate-y-1">
+                    </i> Tạo Phiếu Mượn
                 </a>
             </div>
         </div>
@@ -84,7 +84,7 @@
 
             <!-- Phiếu Chờ -->
             <div class="bg-white border border-slate-200/60 p-6 rounded-[2rem] shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col relative overflow-hidden group">
-                <div class="w-14 h-14 bg-gradient-to-br from-amber-50 to-orange-50 text-amber-500 rounded-2xl border border-amber-100 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300">
+                <div class="w-14 h-14 bg-gradient-to-br from-amber-50 to-orange-50 text-amber-500 rounded-2xl border border-amber-100 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
                     <i class="fa-solid fa-file-circle-question text-2xl"></i>
                 </div>
                 <div class="mt-auto">

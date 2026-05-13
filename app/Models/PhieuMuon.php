@@ -26,7 +26,9 @@ final class PhieuMuon extends Model
     ];
 
     protected $casts = [
+        // Giúp làm việc với trạng thái dưới dạng Enum thay vì string thô
         'trang_thai' => TrangThaiPhieuMuonEnum::class,
+
         'ngay_muon' => 'datetime',
         'ngay_tra' => 'datetime',
     ];
@@ -38,6 +40,7 @@ final class PhieuMuon extends Model
 
     public function nguoiDuyet(): BelongsTo
     {
+
         return $this->belongsTo(NguoiDung::class, 'nguoi_duyet_id');
     }
 
@@ -48,7 +51,7 @@ final class PhieuMuon extends Model
 
     public function thietBis(): BelongsToMany
     {
+        // ly_do nằm ở bảng trung gian chi_tiet_muon nên cần withPivot để truy cập qua $model->pivot
         return $this->belongsToMany(ThietBi::class, 'chi_tiet_muon')->withPivot('ly_do');
     }
 }
-

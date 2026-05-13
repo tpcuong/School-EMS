@@ -3,7 +3,13 @@
 @section('title', 'Danh sách phiếu đề xuất')
 
 @section('content')
-<div class="max-w-7xl mx-auto space-y-4">
+<div class="max-w-7xl mx-auto space-y-4" 
+     x-data="{ 
+        showDeleteModal: false, 
+        deleteUrl: '', 
+        modalTitle: '', 
+        modalMessage: '' 
+     }">
     
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -60,12 +66,17 @@
                                     <i class="fa-regular fa-eye text-sm"></i>
                                 </a>
                                 
-                                <form action="{{ route('portal.phieu_de_xuat.destroy', $phieu->id) }}" method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn xóa đề xuất này?')">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors" title="Xóa đề xuất">
-                                        <i class="fa-regular fa-trash-can text-sm"></i>
-                                    </button>
-                                </form>
+                                <button type="button" 
+                                    @click="
+                                        showDeleteModal = true; 
+                                        deleteUrl = '{{ route('portal.phieu_de_xuat.destroy', $phieu->id) }}'; 
+                                        modalTitle = 'Xóa đề xuất'; 
+                                        modalMessage = 'Bạn có chắc chắn muốn xóa đề xuất #DX-{{ $phieu->id }} không? Thao tác này không thể hoàn tác.';
+                                    "
+                                    class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors" 
+                                    title="Xóa đề xuất">
+                                    <i class="fa-regular fa-trash-can text-sm"></i>
+                                </button>
                             </div>
                         </td>
                     </tr>
@@ -87,5 +98,7 @@
         @endif
 
     </div>
+    @include('components.delete-modal')
+
 </div>
 @endsection

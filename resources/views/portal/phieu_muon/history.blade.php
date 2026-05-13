@@ -3,7 +3,7 @@
 @section('title', 'Lịch sử mượn thiết bị')
 
 @section('content')
-<div class="max-w-7xl mx-auto space-y-4">
+<div class="max-w-7xl mx-auto space-y-4" x-data="{ showDeleteModal: false, deleteUrl: '', modalTitle: '', modalMessage: '' }">
     
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -137,12 +137,16 @@
                                         <i class="fa-regular fa-pen-to-square text-sm"></i>
                                     </a>
 
-                                    <form action="{{ route('portal.phieu_muon.destroy', $phieu->id) }}" method="POST" onsubmit="return confirm('Hủy phiếu mượn này?')">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors" title="Hủy phiếu">
-                                            <i class="fa-regular fa-trash-can text-sm"></i>
-                                        </button>
-                                    </form>
+                                    <button type="button" 
+                                        @click="
+                                            showDeleteModal = true; 
+                                            deleteUrl = '{{ route('portal.phieu_muon.destroy', $phieu->id) }}'; 
+                                            modalTitle = 'Xóa phiếu mượn'; 
+                                            modalMessage = 'Bạn có chắc chắn muốn xóa phiếu #{{ $phieu->ma_phieu ?? 'PM-'.$phieu->id }} không? Thao tác này không thể hoàn tác.';
+                                        "
+                                        class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors" title="Hủy phiếu">
+                                        <i class="fa-regular fa-trash-can text-sm"></i>
+                                    </button>
                                 @endif
                             </div>
                         </td>
@@ -165,5 +169,6 @@
         @endif
 
     </div>
+    @include('components.delete-modal')
 </div>
 @endsection

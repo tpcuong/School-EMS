@@ -245,12 +245,11 @@
             showSuggestions: false,
             items: [],
             
-            // Thêm object toast để quản lý thông báo
             toast: { visible: false, title: '', message: '', type: 'error' },
             
             khoToChuyenMon: @json($khoToChuyenMon ?? []),
             khoDungChung: @json($khoDungChung ?? []),
-
+            // Khi component khởi tạo, nếu có session 'auto_add_device' từ backend, tự động thêm thiết bị đó vào giỏ và cập nhật kho tương ứng để tránh chọn trùng trên UI
             init() {
                 @if(session('auto_add_device'))
                     const autoDevice = @json(session('auto_add_device'));
@@ -263,6 +262,7 @@
                         trang_thai: autoDevice.trang_thai || 'Sẵn sàng' 
                     });
 
+                    // Khi auto-add từ backend, xóa luôn item tương ứng khỏi kho hiện tại để không bị chọn trùng trên UI
                     const targetKho = this.loaiKho === 'to_chuyen_mon' ? this.khoToChuyenMon : this.khoDungChung;
                     if (targetKho[autoDevice.name]) {
                         const idx = targetKho[autoDevice.name].findIndex(i => i.id === autoDevice.id);
@@ -272,31 +272,31 @@
                     }
                 @endif
             },
-
-            // Hàm kích hoạt Toast Notification thay thế alert
+            // Hàm tiện ích để hiển thị toast thông báo với tiêu đề, nội dung và loại (màu sắc) khác nhau tùy theo tình huống như lỗi nhập liệu, không đủ số lượng, hay cảnh báo khi chưa chọn kho
             showToast(title, message, type = 'error') {
                 this.toast.title = title;
                 this.toast.message = message;
                 this.toast.type = type;
                 this.toast.visible = true;
                 
-                // Tự động ẩn đi sau 3.5 giây
+                // Tự ẩn toast sau một khoảng thời gian thay vì cần thao tác đóng thủ công
                 setTimeout(() => { this.toast.visible = false; }, 3500);
             },
 
             get currentKho() {
+                // Getter này gom logic chọn kho hiện tại vào một chỗ để các hàm khác không phải lặp if/else
                 if (this.loaiKho === 'to_chuyen_mon') return this.khoToChuyenMon;
                 if (this.loaiKho === 'dung_chung') return this.khoDungChung;
                 return {};
             },
-
+            // Khi người dùng đổi nguồn kho, hàm này sẽ chạy để reset lại các trường liên quan và xóa giỏ hàng để tránh nhầm lẫn giữa các kho khác nhau
             resetKho() {
                 this.items = [];
                 this.deviceName = '';
                 this.quantity = 1;
                 this.showSuggestions = false;
             },
-
+            // Hàm này chạy mỗi khi người dùng gõ vào ô tìm kiếm để lọc danh sách gợi ý dựa trên tên thiết bị và kho đang chọn
             updateSuggestions() {
                 const query = this.deviceName.toLowerCase().trim();
                 if (query === '' || !this.loaiKho) {
@@ -304,20 +304,20 @@
                     return;
                 }
                 
+                // currentKho là object dạng { ten_thiet_bi: [danh_sach_item] }, nên cần lấy key ra để filter tên
                 const allNames = Object.keys(this.currentKho);
                 this.suggestions = allNames.filter(name => name.toLowerCase().includes(query));
                 this.showSuggestions = this.suggestions.length > 0;
             },
-
+            // Khi người dùng chọn một gợi ý, điền tên thiết bị vào ô input và focus vào ô số lượng để họ dễ dàng nhập tiếp
             selectSuggestion(sugg) {
                 this.deviceName = sugg;
                 this.showSuggestions = false;
                 this.$refs.qtyInput.focus();
             },
-
+            // Hàm này xử lý logic khi người dùng nhấn nút "Thêm vào" để thêm thiết bị vào giỏ hàng. Nó sẽ kiểm tra tính hợp lệ của thông tin, kiểm tra kho hiện tại có đủ thiết bị hay không, và cập nhật cả giỏ hàng lẫn kho tương ứng để phản ánh số lượng còn lại.
             addEquipment() {
                 if (!this.loaiKho) {
-                    // Thay thế alert() bằng showToast()
                     this.showToast('Chưa chọn Nguồn kho', 'Vui lòng chọn Nguồn kho mượn ở mục bên phải trước!', 'warning');
                     return;
                 }
@@ -342,7 +342,10 @@
                     return;
                 }
 
+                // Trộn ngẫu nhiên mảng rồi lấy qty phần tử đầu tiên để chọn ngẫu nhiên các thiết bị vật lý cùng tên
                 let availableItems = khoThucTe[name].sort(() => 0.5 - Math.random());
+
+                // splice vừa lấy ra qty item được chọn, vừa loại chúng khỏi danh sách còn lại trong kho
                 let selectedItems = availableItems.splice(0, qty);
 
                 selectedItems.forEach(item => {
@@ -355,6 +358,7 @@
                     });
                 });
 
+                // Ghi lại phần còn lại vào đúng kho nguồn để state UI phản ánh số lượng còn khả dụng
                 if (this.loaiKho === 'to_chuyen_mon') this.khoToChuyenMon[name] = availableItems;
                 if (this.loaiKho === 'dung_chung') this.khoDungChung[name] = availableItems;
 
@@ -363,14 +367,19 @@
                 this.showSuggestions = false;
                 this.$refs.nameInput.focus();
             },
-
+            // Hàm này xử lý khi người dùng muốn gỡ một thiết bị đã chọn khỏi giỏ hàng. Nó sẽ xóa thiết bị đó khỏi items và trả lại vào kho tương ứng để có thể chọn lại nếu muốn.
             removeEquipment(index) {
+                // splice(index, 1)[0] vừa xóa item khỏi giỏ, vừa lấy lại đúng object vừa bị xóa
                 const removedItem = this.items.splice(index, 1)[0];
+
+                // Thiết bị được trả lại vào kho đang chọn hiện tại trên UI
                 const targetKho = this.loaiKho === 'to_chuyen_mon' ? this.khoToChuyenMon : this.khoDungChung;
 
                 if (!targetKho[removedItem.name]) {
                     targetKho[removedItem.name] = [];
                 }
+
+                // Đưa item vừa gỡ khỏi giỏ trở lại danh sách khả dụng của kho
                 targetKho[removedItem.name].push({
                     id: removedItem.id,
                     ma_thiet_bi: removedItem.code,

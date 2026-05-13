@@ -98,21 +98,4 @@
     </div>
 </div>
 
-<style>
-    /* CSS Tối ưu riêng cho in ấn */
-    @media print {
-        @page {
-            size: A4 portrait;
-            margin: 15mm; /* Căn lề chuẩn văn bản */
-        }
-        body {
-            background-color: white !important;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-        }
-        .no-print {
-            display: none !important;
-        }
-    }
-</style>
 @endsection

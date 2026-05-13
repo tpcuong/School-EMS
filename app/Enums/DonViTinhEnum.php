@@ -23,7 +23,6 @@ enum DonViTinhEnum: string
         };
     }
 
-    // Hàm hỗ trợ lấy ra mảng để làm thẻ <select> dropdown
     public static function getArray(): array
     {
         $array = [];

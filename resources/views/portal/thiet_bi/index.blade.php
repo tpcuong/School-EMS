@@ -108,7 +108,7 @@
                                 <form action="{{ route('portal.phieu_muon.add-to-cart', $tb->id) }}" method="POST" class="m-0">
                                     @csrf
                                     <button type="submit" class="inline-flex items-center px-4 py-2 bg-blue-50 text-blue-700 font-bold text-xs rounded-xl hover:bg-blue-600 hover:text-white transition-colors shadow-sm">
-                                        <i class="fa-solid fa-cart-plus mr-1.5"></i> Mượn
+                                         Mượn
                                     </button>
                                 </form>
                             @else

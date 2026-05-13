@@ -20,7 +20,7 @@ class PhieuNhapController extends Controller
 {
     public function index(Request $request)
     {
-        $search = $request->input('search'); 
+        $search = $request->input('search');
         $locToBoMon = $request->input('to_bo_mon_id');
         $tuNgay = $request->input('tu_ngay');
         $denNgay = $request->input('den_ngay');
@@ -28,11 +28,12 @@ class PhieuNhapController extends Controller
         $phieuNhaps = PhieuNhap::with(['nguoiDung', 'toBoMon', 'thietBis'])
             ->when($search, function ($query, $search) {
                 $idSearch = preg_replace('/[^0-9]/', '', $search);
-                
+
                 $query->where(function($q) use ($search, $idSearch) {
                     if (!empty($idSearch)) {
                         $q->where('id', $idSearch);
                     }
+
                     $q->orWhereHas('nguoiDung', function($qNd) use ($search) {
                         $qNd->where('ten', 'like', "%{$search}%");
                     })
@@ -60,7 +61,7 @@ class PhieuNhapController extends Controller
     public function create()
     {
         $toBoMons = ToBoMon::orderBy('ten_to')->get();
-        $phanLoais = PhanLoaiThietBiEnum::cases(); 
+        $phanLoais = PhanLoaiThietBiEnum::cases();
         $donViTinhs = DonViTinhEnum::cases();
 
         return view('admin.phieu_nhap.create', compact('toBoMons', 'phanLoais', 'donViTinhs'));
@@ -89,24 +90,25 @@ class PhieuNhapController extends Controller
                 'ghi_chu' => $validated['ghi_chu'],
             ]);
 
-            $pivotData = []; 
+            $pivotData = [];
 
             foreach ($validated['devices'] as $device) {
                 $newDevice = ThietBi::create([
                     'ma_thiet_bi' => strtoupper($device['ma_thiet_bi']),
                     'ten_thiet_bi' => $device['ten_thiet_bi'],
                     'phan_loai' => $device['phan_loai'],
-                    'to_bo_mon_id' => $validated['to_bo_mon_id'], 
+                    'to_bo_mon_id' => $validated['to_bo_mon_id'],
                     'trang_thai' => TrangThaiThietBiEnum::SAN_SANG,
                     'don_vi_tinh' => $device['don_vi_tinh'],
                     'nuoc_san_xuat' => $device['nuoc_san_xuat'] ?? null,
-                    'don_gia' => $device['don_gia'] ?? 0, 
+                    'don_gia' => $device['don_gia'] ?? 0,
                 ]);
 
+                // Key là id thiết bị, value là snapshot dữ liệu lưu ở bảng pivot chi_tiet_nhap
                 $pivotData[$newDevice->id] = [
                     'don_vi_tinh' => $device['don_vi_tinh'],
                     'nuoc_san_xuat' => $device['nuoc_san_xuat'] ?? null,
-                    'don_gia' => $device['don_gia'] ?? 0, 
+                    'don_gia' => $device['don_gia'] ?? 0,
                 ];
             }
 
@@ -119,6 +121,7 @@ class PhieuNhapController extends Controller
     public function show(string $id)
     {
         $phieuNhap = PhieuNhap::with(['nguoiDung', 'toBoMon', 'thietBis'])->findOrFail($id);
+
         return view('admin.phieu_nhap.show', compact('phieuNhap'));
     }
 
@@ -126,9 +129,9 @@ class PhieuNhapController extends Controller
     {
         $phieuNhap = PhieuNhap::with('thietBis')->findOrFail($id);
         $toBoMons = ToBoMon::orderBy('ten_to')->get();
-        $phanLoais = PhanLoaiThietBiEnum::cases(); 
+        $phanLoais = PhanLoaiThietBiEnum::cases();
         $donViTinhs = DonViTinhEnum::cases();
-        
+
         return view('admin.phieu_nhap.edit', compact('phieuNhap', 'toBoMons', 'phanLoais', 'donViTinhs'));
     }
 
@@ -152,9 +155,12 @@ class PhieuNhapController extends Controller
 
         foreach ($validated['devices'] as $item) {
             $existsQuery = ThietBi::where('ma_thiet_bi', $item['ma_thiet_bi']);
+
             if (!empty($item['db_id'])) {
+                // Loại trừ chính bản ghi đang sửa khỏi check unique theo mã
                 $existsQuery->where('id', '!=', $item['db_id']);
             }
+
             if ($existsQuery->exists()) {
                 return back()->withErrors(['devices' => 'Mã thiết bị ' . $item['ma_thiet_bi'] . ' đã tồn tại ở một thiết bị khác trong kho!'])->withInput();
             }
@@ -167,21 +173,22 @@ class PhieuNhapController extends Controller
                 'ghi_chu' => $validated['ghi_chu'],
             ]);
 
-            $syncData = []; 
+            $syncData = [];
 
             foreach ($validated['devices'] as $item) {
                 if (!empty($item['db_id'])) {
                     $thietBi = ThietBi::find($item['db_id']);
+
                     $thietBi->update([
                         'ma_thiet_bi' => strtoupper($item['ma_thiet_bi']),
                         'ten_thiet_bi' => $item['ten_thiet_bi'],
                         'phan_loai' => $item['phan_loai'],
-                        'to_bo_mon_id' => $validated['to_bo_mon_id'], 
+                        'to_bo_mon_id' => $validated['to_bo_mon_id'],
                         'don_vi_tinh' => $item['don_vi_tinh'],
                         'nuoc_san_xuat' => $item['nuoc_san_xuat'] ?? null,
                         'don_gia' => $item['don_gia'] ?? 0,
                     ]);
-                    
+
                     $syncData[$thietBi->id] = [
                         'don_vi_tinh' => $item['don_vi_tinh'],
                         'nuoc_san_xuat' => $item['nuoc_san_xuat'] ?? null,
@@ -198,7 +205,7 @@ class PhieuNhapController extends Controller
                         'nuoc_san_xuat' => $item['nuoc_san_xuat'] ?? null,
                         'don_gia' => $item['don_gia'] ?? 0,
                     ]);
-                    
+
                     $syncData[$newThietBi->id] = [
                         'don_vi_tinh' => $item['don_vi_tinh'],
                         'nuoc_san_xuat' => $item['nuoc_san_xuat'] ?? null,
@@ -214,6 +221,8 @@ class PhieuNhapController extends Controller
             if (!empty($toDeleteIds)) {
                 foreach ($toDeleteIds as $delId) {
                     $tb = ThietBi::find($delId);
+
+                    // Chỉ xóa vật lý thiết bị nếu chưa từng phát sinh ở phiếu mượn nào
                     if ($tb && $tb->phieuMuons()->count() == 0) {
                         $phieuNhap->thietBis()->detach($delId);
                         $tb->delete();
@@ -230,7 +239,7 @@ class PhieuNhapController extends Controller
     public function destroy(string $id)
     {
         $phieuNhap = PhieuNhap::findOrFail($id);
-        $phieuNhap->delete(); 
+        $phieuNhap->delete();
 
         return back()->with('success', 'Đã xóa phiếu nhập kho!');
     }

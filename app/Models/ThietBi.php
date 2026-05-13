@@ -23,12 +23,13 @@ final class ThietBi extends Model
         'ten_thiet_bi',
         'to_bo_mon_id',
         'phan_loai',
-        'nuoc_san_xuat', 
+        'nuoc_san_xuat',
         'don_vi_tinh',
         'trang_thai',
     ];
 
     protected $casts = [
+        // Tự convert các field này sang Enum khi truy cập qua model
         'trang_thai' => TrangThaiThietBiEnum::class,
         'phan_loai' => PhanLoaiThietBiEnum::class,
         'don_vi_tinh' => DonViTinhEnum::class,
@@ -41,12 +42,13 @@ final class ThietBi extends Model
 
     public function phieuNhaps(): BelongsToMany
     {
+        // Chỉ rõ tên bảng pivot và thứ tự khóa ngoại vì quan hệ many-to-many không dùng cấu hình mặc định hoàn toàn
         return $this->belongsToMany(PhieuNhap::class, 'chi_tiet_nhap', 'thiet_bi_id', 'phieu_nhap_id');
     }
 
     public function phieuMuons(): BelongsToMany
     {
+        // Chỉ rõ tên bảng pivot và thứ tự khóa ngoại để map đúng với chi_tiet_muon
         return $this->belongsToMany(PhieuMuon::class, 'chi_tiet_muon', 'thiet_bi_id', 'phieu_muon_id');
     }
 }
-

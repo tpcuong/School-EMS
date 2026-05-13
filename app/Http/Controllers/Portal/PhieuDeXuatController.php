@@ -13,8 +13,9 @@ class PhieuDeXuatController extends Controller
 {
     public function index()
     {
+        // Scope dữ liệu theo user hiện tại để chỉ lấy các phiếu do chính user tạo
         $phieuDeXuats = PhieuDeXuat::where('nguoi_dung_id', Auth::id())
-            ->orderByDesc('id') // Đồng bộ sang orderByDesc thay vì latest()
+            ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString();
 
@@ -37,16 +38,16 @@ class PhieuDeXuatController extends Controller
 
         try {
             PhieuDeXuat::create([
-                'nguoi_dung_id'   => Auth::id(),
-                'to_bo_mon_id'    => Auth::user()->to_bo_mon_id,
-                'ngay_lap'        => now()->toDateString(),
+                'nguoi_dung_id' => Auth::id(),
+                'to_bo_mon_id' => Auth::user()->to_bo_mon_id,
+                'ngay_lap' => now()->toDateString(),
                 'ghi_chu_de_xuat' => $request->ghi_chu_de_xuat,
             ]);
 
             return redirect()->route('portal.phieu_de_xuat.history')
-                             ->with('success', 'Đã gửi phiếu đề xuất thành công!');
-                             
+                ->with('success', 'Đã gửi phiếu đề xuất thành công!');
         } catch (\Exception $e) {
+            // Giữ lại input cũ để người dùng không phải nhập lại nếu create thất bại
             return back()->with('error', 'Có lỗi xảy ra khi lưu phiếu: ' . $e->getMessage())->withInput();
         }
     }
@@ -54,17 +55,18 @@ class PhieuDeXuatController extends Controller
     public function show(string $id)
     {
         $phieuDeXuat = PhieuDeXuat::with(['nguoiDung', 'toBoMon'])
+            // Kết hợp where + findOrFail để chặn truy cập sang phiếu của user khác dù có đổi id trên URL
             ->where('nguoi_dung_id', Auth::id())
             ->findOrFail($id);
 
         return view('portal.phieu_de_xuat.show', compact('phieuDeXuat'));
     }
 
-    public function destroy(string $id) 
+    public function destroy(string $id)
     {
-        // BẢO MẬT: Chỉ lấy đúng phiếu của giáo viên đang thao tác để xóa, tránh tình trạng xóa nhầm bằng ID
+        // Scope theo user hiện tại trước khi findOrFail để chỉ xóa đúng phiếu của chính mình
         $phieu = PhieuDeXuat::where('nguoi_dung_id', Auth::id())->findOrFail($id);
-        
+
         $phieu->delete();
 
         return back()->with('success', 'Đã xóa phiếu đề xuất thành công.');

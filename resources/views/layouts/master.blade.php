@@ -123,10 +123,7 @@
             </div>
             
             <div class="flex items-center gap-5">
-                <button class="relative p-2 text-slate-400 hover:text-blue-600 transition-colors">
-                    <i class="fa-regular fa-bell text-xl"></i>
-                    <span class="absolute top-1 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
-                </button>
+                
 
                 <div class="h-8 w-px bg-slate-200"></div>
 

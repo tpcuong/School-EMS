@@ -1,5 +1,4 @@
 <?php
-
 declare(strict_types=1);
 
 namespace App\Models;
@@ -10,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 final class PhieuDeXuat extends Model
 {
-    use HasFactory; // Sử dụng trait HasFactory để hỗ trợ tạo factory cho model
+    use HasFactory;
 
     protected $table = 'phieu_de_xuat';
 
@@ -24,17 +23,19 @@ final class PhieuDeXuat extends Model
     protected function casts(): array
     {
         return [
+            // Tự convert ngay_lap sang Carbon/date object khi đọc từ model
             'ngay_lap' => 'date',
         ];
     }
 
     public function nguoiDung(): BelongsTo
     {
-        return $this->belongsTo(NguoiDung::class, 'nguoi_dung_id'); 
+        return $this->belongsTo(NguoiDung::class, 'nguoi_dung_id');
     }
 
     public function toBoMon(): BelongsTo
     {
+
         return $this->belongsTo(ToBoMon::class, 'to_bo_mon_id');
     }
 }

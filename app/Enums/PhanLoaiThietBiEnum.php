@@ -9,7 +9,8 @@ enum PhanLoaiThietBiEnum: string
     case TRINH_CHIEU = 'trinh_chieu';
     case DAY_HOC = 'day_hoc';
     case THI_NGHiem = 'thi_nghiem';
-    
+
+
     public function label(): string
     {
         return match($this) {
@@ -19,4 +20,6 @@ enum PhanLoaiThietBiEnum: string
         };
     }
 }
+
+
 

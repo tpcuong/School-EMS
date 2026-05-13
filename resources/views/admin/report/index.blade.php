@@ -168,7 +168,7 @@
                         <td class="px-6 py-4 text-right font-black text-xl text-blue-600">{{ number_format($thongKe['thiet_bi'] ?? 0) }}</td>
                         <td class="px-6 py-4 text-right">
                             <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 border border-emerald-100 text-emerald-700 text-[11px] rounded-lg font-bold shadow-sm">
-                                <i class="fa-solid fa-arrow-trend-up text-emerald-500"></i> Dữ liệu mới
+                                Dữ liệu mới
                             </span>
                         </td>
                     </tr>
@@ -177,7 +177,7 @@
                         <td class="px-6 py-4 text-right font-black text-xl text-indigo-600">{{ number_format($thongKe['phieu_nhap'] ?? 0) }}</td>
                         <td class="px-6 py-4 text-right">
                             <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-50 border border-slate-200 text-slate-600 text-[11px] rounded-lg font-bold shadow-sm">
-                                <i class="fa-solid fa-minus text-slate-400"></i> Ổn định
+                                Ổn định
                             </span>
                         </td>
                     </tr>
@@ -186,7 +186,7 @@
                         <td class="px-6 py-4 text-right font-black text-xl text-amber-600">{{ number_format($thongKe['phieu_muon'] ?? 0) }}</td>
                         <td class="px-6 py-4 text-right">
                             <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 border border-amber-100 text-amber-700 text-[11px] rounded-lg font-bold shadow-sm">
-                                <i class="fa-solid fa-bolt text-amber-500"></i> Hoạt động
+                                Hoạt động
                             </span>
                         </td>
                     </tr>
@@ -204,7 +204,6 @@
         Chart.defaults.font.size = 12;
         Chart.defaults.color = '#64748b';
 
-        // --- 1. BIỂU ĐỒ CỘT (Bar Chart) ---
         const barCtx = document.getElementById('barChart').getContext('2d');
         const labelsChart1 = {!! json_encode($labelsChart1 ?? []) !!};
         const dataChart1 = {!! json_encode($dataChart1 ?? []) !!};
@@ -232,7 +231,6 @@
             }
         });
 
-        // --- 2. BIỂU ĐỒ TRÒN (Doughnut Chart) ---
         const doughnutCtx = document.getElementById('doughnutChart').getContext('2d');
         const dataChart2 = {!! json_encode($dataChart2 ?? [0,0,0,0]) !!};
         

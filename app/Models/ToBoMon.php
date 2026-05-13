@@ -21,24 +21,23 @@ final class ToBoMon extends Model
 
     protected $casts = [];
 
-    public function nguoiDungs(): HasMany
+    public function nguoiDungs(): HasMany 
     {
         return $this->hasMany(NguoiDung::class);
     }
 
-    public function thietBis(): HasMany
+    public function thietBis(): HasMany 
     {
         return $this->hasMany(ThietBi::class);
     }
 
-    public function phieuNhaps(): HasMany
+    public function phieuNhaps(): HasMany 
     {
         return $this->hasMany(PhieuNhap::class);
     }
 
-    public function phieuMuons(): HasMany
+    public function phieuMuons(): HasMany 
     {
         return $this->hasMany(PhieuMuon::class);
     }
 }
-
