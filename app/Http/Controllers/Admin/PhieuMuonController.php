@@ -20,6 +20,11 @@ class PhieuMuonController extends Controller
         $user = Auth::user();
         $search = $request->input('search');
         $locTrangThai = $request->input('trang_thai');
+        
+        $tuNgay = $request->input('tu_ngay');
+        $denNgay = $request->input('den_ngay');
+
+        $trangThais = TrangThaiPhieuMuonEnum::cases();
 
         $phieuMuons = PhieuMuon::with(['nguoiMuon', 'toBoMon'])
             ->when($user->vai_tro->value !== 'admin', function ($query) use ($user) {
@@ -30,7 +35,6 @@ class PhieuMuonController extends Controller
                 }
             })
             ->when($search, function ($query, $search) {
-                // Gom search theo mã phiếu hoặc tên người mượn vào cùng một nhánh where
                 $query->where(function ($q) use ($search) {
                     $q->where('ma_phieu', 'like', "%{$search}%")
                       ->orWhereHas('nguoiMuon', function ($qNd) use ($search) {
@@ -41,18 +45,23 @@ class PhieuMuonController extends Controller
             ->when($locTrangThai, function ($query, $locTrangThai) {
                 $query->where('trang_thai', $locTrangThai);
             })
+            ->when($tuNgay, function ($query, $tuNgay) {
+                $query->whereDate('ngay_muon', '>=', $tuNgay);
+            })
+            ->when($denNgay, function ($query, $denNgay) {
+                $query->whereDate('ngay_muon', '<=', $denNgay);
+            })
             ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.phieu_muon.index', compact('phieuMuons', 'search', 'locTrangThai'));
+        return view('admin.phieu_muon.index', compact('phieuMuons', 'search', 'locTrangThai', 'tuNgay', 'denNgay', 'trangThais'));
     }
 
     public function show(string $id)
     {
         $phieuMuon = PhieuMuon::with(['nguoiMuon', 'toBoMon', 'thietBis', 'nguoiDuyet'])->findOrFail($id);
 
-        // Delegate quyền xem sang policy thay vì hard-code role check trong controller
         Gate::authorize('view', $phieuMuon);
 
         return view('admin.phieu_muon.show', compact('phieuMuon'));
@@ -86,7 +95,6 @@ class PhieuMuonController extends Controller
 
         $ngayTra = $request->ngay_tra;
         if ($request->trang_thai === 'da_tra' && empty($ngayTra)) {
-            // Tự chốt ngày trả nếu trạng thái đã trả nhưng form không gửi ngày_tra
             $ngayTra = Carbon::now()->format('Y-m-d');
         }
 
@@ -97,7 +105,6 @@ class PhieuMuonController extends Controller
         ];
 
         if (in_array($request->trang_thai, ['da_duyet', 'tu_choi', 'da_tra']) && empty($phieuMuon->nguoi_duyet_id)) {
-            // Chỉ set người duyệt ở lần đầu phiếu rời trạng thái chờ xử lý
             $updateData['nguoi_duyet_id'] = Auth::id();
         }
 
@@ -112,8 +119,6 @@ class PhieuMuonController extends Controller
             foreach ($newDeviceIds as $tbId) {
                 $syncData[$tbId] = ['ly_do' => $lyDo];
             }
-
-            // sync() sẽ tự thêm / cập nhật / gỡ liên kết thiết bị theo tập id mới
             $phieuMuon->thietBis()->sync($syncData);
         } else {
             $phieuMuon->thietBis()->detach();
@@ -123,7 +128,6 @@ class PhieuMuonController extends Controller
         // Thiết bị nào bị gỡ khỏi phiếu sẽ được trả về trạng thái sẵn sàng
         if (!empty($removedIds)) {
             foreach ($removedIds as $rId) {
-                // Thiết bị bị gỡ khỏi phiếu được trả trạng thái về san_sang
                 ThietBi::where('id', $rId)->update(['trang_thai' => 'san_sang']);
             }
         }
@@ -133,7 +137,6 @@ class PhieuMuonController extends Controller
                 $tb = ThietBi::find($tbId);
 
                 if ($tb) {
-                    // Ưu tiên trạng thái cuối cùng của phiếu / thiết bị để đồng bộ về bảng thiet_bi
                     if ($request->trang_thai === 'da_tra' || $tinhTrangForm === 'da_tra') {
                         $tb->trang_thai = 'san_sang';
                     } else if ($request->trang_thai === 'da_duyet' || $tinhTrangForm === 'dang_muon') {
@@ -144,7 +147,6 @@ class PhieuMuonController extends Controller
                 }
             }
         } else if ($request->trang_thai === 'da_tra') {
-            // Nếu không gửi trạng thái từng thiết bị thì cập nhật hàng loạt toàn bộ thiết bị còn trong phiếu
             ThietBi::whereIn('id', $newDeviceIds)->update(['trang_thai' => 'san_sang']);
         }
 

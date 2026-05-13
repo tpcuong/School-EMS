@@ -30,12 +30,10 @@ class ThietBiController extends Controller
                     $q->where('to_bo_mon_id', $toBoMonId);
                 }
 
-                // orWhere(1) để luôn mở thêm thiết bị từ kho dùng chung
                 $q->orWhere('to_bo_mon_id', 1);
             })
             ->where('trang_thai', \App\Enums\TrangThaiThietBiEnum::SAN_SANG->value)
             ->when($search, function ($query, $search) {
-                // Gom search theo tên hoặc mã vào cùng một nhóm where
                 $query->where(function ($q) use ($search) {
                     $q->where('ten_thiet_bi', 'like', "%{$search}%")
                         ->orWhere('ma_thiet_bi', 'like', "%{$search}%");

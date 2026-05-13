@@ -29,7 +29,6 @@ class ReportController extends Controller
         $denNgayStr = $request->input('den_ngay', now()->endOfMonth()->format('Y-m-d'));
         $toBoMonId = $request->input('to_bo_mon_id');
 
-        // Parse về đầu ngày/cuối ngày để khoảng whereBetween bao trùm trọn ngày filter
         $tuNgay = Carbon::parse($tuNgayStr)->startOfDay();
         $denNgay = Carbon::parse($denNgayStr)->endOfDay();
 
@@ -53,7 +52,6 @@ class ReportController extends Controller
         $phieuMuonsChart = (clone $pmQuery)->whereBetween('ngay_muon', [$tuNgay, $denNgay])
             ->get()
             ->groupBy(function($date) {
-                // groupBy theo ngày để map thành trục X/Y cho chart số phiếu mượn theo ngày
                 return Carbon::parse($date->ngay_muon)->format('Y-m-d');
             });
 

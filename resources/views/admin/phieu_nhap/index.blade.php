@@ -57,15 +57,13 @@
                 <button type="submit" class="px-5 py-2 mt-1 bg-slate-800 hover:bg-slate-900 text-white font-medium rounded-xl text-sm transition-colors shadow-sm w-full sm:w-auto">
                     Lọc
                 </button>
-                @if(request('search') || request('to_bo_mon_id') || request('tu_ngay') || request('den_ngay'))
-                <a href="{{ route('admin.phieu_nhap.index') }}" class="px-4 py-2 mt-1 bg-slate-100 text-slate-600 font-medium rounded-xl text-sm hover:bg-slate-200 transition-colors flex items-center">
+                @if(request('search') || request('to_bo_mon_id') || request('tu_ngay') || request('den_ngay')) 
+                <a href="{{ route('admin.phieu_nhap.index') }}" class="px-4 py-2 bg-slate-100 text-slate-600 font-medium rounded-xl text-sm hover:bg-slate-200 transition-colors flex items-center mt-1">
                     <i class="fa-solid fa-rotate-right"></i>
-                </a>
-                @endif
+                </a>          
+                @endif         
             </div>
-            <a href="{{ route('admin.phieu_nhap.index') }}" class="px-4 py-2 bg-slate-100 text-slate-600 font-medium rounded-xl text-sm hover:bg-slate-200 transition-colors flex items-center mt-1">
-                    <i class="fa-solid fa-rotate-right"></i>
-            </a>
+            
         </form>
     </div>
 

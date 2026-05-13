@@ -22,7 +22,6 @@ class PhieuMuonController extends Controller
         $phieuMuons = PhieuMuon::where('nguoi_muon_id', Auth::id())
             ->with(['thietBis', 'nguoiMuon', 'toBoMon'])
             ->when($search, function ($query, $search) {
-                // whereHas để filter ngược qua quan hệ thietBis; ly_do được lấy từ bảng pivot chi_tiet_muon
                 $query->whereHas('thietBis', function ($qTb) use ($search) {
                     $qTb->where('ten_thiet_bi', 'like', "%{$search}%")
                         ->orWhere('chi_tiet_muon.ly_do', 'like', "%{$search}%");
@@ -56,7 +55,6 @@ class PhieuMuonController extends Controller
                 ];
             });
 
-        // groupBy theo tên để frontend chọn theo "loại/tên", nhưng khi submit vẫn giữ id từng thiết bị vật lý
         $thietBiTo = $thietBis->where('to_bo_mon_id', $userTbmId)->groupBy('ten_thiet_bi');
         $thietBiChung = $thietBis->where('to_bo_mon_id', 1)->groupBy('ten_thiet_bi');
 
@@ -94,7 +92,6 @@ class PhieuMuonController extends Controller
             $chiTietMuon = [];
 
             foreach ($request->thiet_bi_ids as $thietBiId) {
-                // Key là id thiết bị, value là dữ liệu pivot để attach vào quan hệ many-to-many
                 $chiTietMuon[$thietBiId] = ['ly_do' => $request->ly_do];
             }
 
@@ -122,7 +119,6 @@ class PhieuMuonController extends Controller
     {
         $phieuMuon = PhieuMuon::with('thietBis')->findOrFail($id);
 
-        // Check ownership để chặn truy cập bằng cách đổi id trên URL
         if ($phieuMuon->nguoi_muon_id !== Auth::id()) {
             abort(403, 'Bạn không có quyền xem phiếu này.');
         }

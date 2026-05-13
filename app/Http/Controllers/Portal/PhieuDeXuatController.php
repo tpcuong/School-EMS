@@ -13,7 +13,7 @@ class PhieuDeXuatController extends Controller
 {
     public function index()
     {
-        // Scope dữ liệu theo user hiện tại để chỉ lấy các phiếu do chính user tạo
+
         $phieuDeXuats = PhieuDeXuat::where('nguoi_dung_id', Auth::id())
             ->orderByDesc('id')
             ->paginate(10)
@@ -55,7 +55,6 @@ class PhieuDeXuatController extends Controller
     public function show(string $id)
     {
         $phieuDeXuat = PhieuDeXuat::with(['nguoiDung', 'toBoMon'])
-            // Kết hợp where + findOrFail để chặn truy cập sang phiếu của user khác dù có đổi id trên URL
             ->where('nguoi_dung_id', Auth::id())
             ->findOrFail($id);
 
@@ -64,7 +63,6 @@ class PhieuDeXuatController extends Controller
 
     public function destroy(string $id)
     {
-        // Scope theo user hiện tại trước khi findOrFail để chỉ xóa đúng phiếu của chính mình
         $phieu = PhieuDeXuat::where('nguoi_dung_id', Auth::id())->findOrFail($id);
 
         $phieu->delete();

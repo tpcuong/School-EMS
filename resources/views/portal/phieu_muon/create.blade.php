@@ -169,7 +169,7 @@
                     <h2 class="text-lg font-bold flex items-center gap-2">
                         <i class="fa-regular fa-clipboard"></i> Thông tin phiếu mượn
                     </h2>
-                    <p class="text-blue-100 text-xs mt-1 opacity-80">Hoàn thiện thông tin để trình duyệt</p>
+                    <p class="text-blue-100 text-xs mt-1 opacity-80">Hoàn thiện thông tin để mượn thiết bị</p>
                 </div>
 
                 <div class="p-6 space-y-5 flex-1">
@@ -272,24 +272,21 @@
                     }
                 @endif
             },
-            // Hàm tiện ích để hiển thị toast thông báo với tiêu đề, nội dung và loại (màu sắc) khác nhau tùy theo tình huống như lỗi nhập liệu, không đủ số lượng, hay cảnh báo khi chưa chọn kho
+
             showToast(title, message, type = 'error') {
                 this.toast.title = title;
                 this.toast.message = message;
                 this.toast.type = type;
                 this.toast.visible = true;
                 
-                // Tự ẩn toast sau một khoảng thời gian thay vì cần thao tác đóng thủ công
                 setTimeout(() => { this.toast.visible = false; }, 3500);
             },
 
             get currentKho() {
-                // Getter này gom logic chọn kho hiện tại vào một chỗ để các hàm khác không phải lặp if/else
                 if (this.loaiKho === 'to_chuyen_mon') return this.khoToChuyenMon;
                 if (this.loaiKho === 'dung_chung') return this.khoDungChung;
                 return {};
             },
-            // Khi người dùng đổi nguồn kho, hàm này sẽ chạy để reset lại các trường liên quan và xóa giỏ hàng để tránh nhầm lẫn giữa các kho khác nhau
             resetKho() {
                 this.items = [];
                 this.deviceName = '';
@@ -303,8 +300,7 @@
                     this.showSuggestions = false;
                     return;
                 }
-                
-                // currentKho là object dạng { ten_thiet_bi: [danh_sach_item] }, nên cần lấy key ra để filter tên
+
                 const allNames = Object.keys(this.currentKho);
                 this.suggestions = allNames.filter(name => name.toLowerCase().includes(query));
                 this.showSuggestions = this.suggestions.length > 0;
@@ -369,17 +365,14 @@
             },
             // Hàm này xử lý khi người dùng muốn gỡ một thiết bị đã chọn khỏi giỏ hàng. Nó sẽ xóa thiết bị đó khỏi items và trả lại vào kho tương ứng để có thể chọn lại nếu muốn.
             removeEquipment(index) {
-                // splice(index, 1)[0] vừa xóa item khỏi giỏ, vừa lấy lại đúng object vừa bị xóa
                 const removedItem = this.items.splice(index, 1)[0];
-
-                // Thiết bị được trả lại vào kho đang chọn hiện tại trên UI
+ 
                 const targetKho = this.loaiKho === 'to_chuyen_mon' ? this.khoToChuyenMon : this.khoDungChung;
 
                 if (!targetKho[removedItem.name]) {
                     targetKho[removedItem.name] = [];
                 }
 
-                // Đưa item vừa gỡ khỏi giỏ trở lại danh sách khả dụng của kho
                 targetKho[removedItem.name].push({
                     id: removedItem.id,
                     ma_thiet_bi: removedItem.code,

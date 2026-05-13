@@ -19,7 +19,6 @@ class PhieuDeXuatController extends Controller
 
         $phieuDeXuats = PhieuDeXuat::with(['nguoiDung', 'toBoMon'])
             ->when($search, function($query, $search) {
-                // Bọc search vào một where(...) để nhánh orWhere không làm lệch toàn bộ điều kiện truy vấn
                 $query->where(function($q) use ($search) {
                     $q->whereHas('nguoiDung', function($sq) use ($search) {
                         $sq->where('ten', 'like', "%{$search}%");

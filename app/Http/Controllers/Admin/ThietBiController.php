@@ -25,7 +25,6 @@ class ThietBiController extends Controller
 
         $query = ThietBi::with('toBoMon');
 
-        // Scope dữ liệu theo tổ nếu user không phải admin
         if ($user->vai_tro->value !== 'admin') {
             $query->where('to_bo_mon_id', $user->to_bo_mon_id);
         }
@@ -73,7 +72,6 @@ class ThietBiController extends Controller
         $validated = $request->validate([
             'ma_thiet_bi' => 'required|string|max:50|unique:thiet_bi,ma_thiet_bi',
             'ten_thiet_bi' => 'required|string|max:255',
-            // Enum validation để chỉ nhận đúng giá trị hợp lệ từ các enum đã khai báo
             'phan_loai' => ['required', new Enum(PhanLoaiThietBiEnum::class)],
             'to_bo_mon_id' => 'required|exists:to_bo_mon,id',
             'trang_thai' => ['required', new Enum(TrangThaiThietBiEnum::class)],
@@ -113,7 +111,6 @@ class ThietBiController extends Controller
         $thietBi = ThietBi::findOrFail($id);
 
         $validated = $request->validate([
-            // Bỏ qua unique của chính bản ghi hiện tại khi update
             'ma_thiet_bi' => 'required|string|max:50|unique:thiet_bi,ma_thiet_bi,' . $id,
             'ten_thiet_bi' => 'required|string|max:255',
             'phan_loai' => ['required', new Enum(PhanLoaiThietBiEnum::class)],
@@ -134,7 +131,6 @@ class ThietBiController extends Controller
 
         $thietBi = ThietBi::findOrFail($id);
 
-        // Chặn xóa nếu thiết bị đã phát sinh ở các quan hệ lịch sử
         if ($thietBi->phieuMuons()->count() > 0 ||
             $thietBi->phieuNhaps()->count() > 0) {
             return back()->with('error', 'Không thể xóa vì thiết bị này đã có lịch sử mượn/trả hoặc nhập kho!');

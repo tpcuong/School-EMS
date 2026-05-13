@@ -21,43 +21,58 @@
 
     <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
         <form action="{{ route('admin.phieu_muon.index') }}" method="GET" class="flex flex-col sm:flex-row gap-3 w-full">
-            <div class="relative flex-1">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Tìm theo mã phiếu hoặc tên giáo viên..." class="w-full pl-10 pr-4 py-2 border border-slate-200 bg-slate-50 hover:bg-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-sm text-slate-700">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-slate-400"></i>
-            </div>
             
-            <div class="sm:w-56">
-                <select name="trang_thai" class="w-full px-4 py-2 border border-slate-200 bg-slate-50 hover:bg-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-sm text-slate-700">
+            <div class="relative flex-1">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Tìm mã phiếu hoặc người mượn..." class="w-full pl-10 pr-4 py-2 mt-1 border border-slate-200 bg-slate-50 hover:bg-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-sm text-slate-700">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400"></i>
+            </div>
+
+            <div class="sm:w-48">
+                <select name="trang_thai" class="w-full px-4 py-2 mt-1 border border-slate-200 bg-slate-50 hover:bg-white rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none transition-all text-sm text-slate-700">
                     <option value="">-- Tất cả trạng thái --</option>
-                    <option value="cho_duyet" {{ request('trang_thai') == 'cho_duyet' ? 'selected' : '' }}>Chờ duyệt</option>
-                    <option value="da_duyet" {{ request('trang_thai') == 'da_duyet' ? 'selected' : '' }}>Đang mượn</option>
-                    <option value="da_tra" {{ request('trang_thai') == 'da_tra' ? 'selected' : '' }}>Đã trả</option>
-                    <option value="tu_choi" {{ request('trang_thai') == 'tu_choi' ? 'selected' : '' }}>Từ chối</option>
+                    @foreach($trangThais as $tt)
+                        <option value="{{ $tt->value }}" {{ request('trang_thai') == $tt->value ? 'selected' : '' }}>
+                            {{ $tt->label() }}
+                        </option>
+                    @endforeach
                 </select>
             </div>
-            
-            <div class="flex gap-2">
-                <button type="submit" class="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white font-medium rounded-xl text-sm transition-colors shadow-sm w-full sm:w-auto">
+
+            <div class="sm:w-36 relative">
+                <span class="absolute text-[10px] uppercase font-bold text-slate-400 -top-2 left-3 bg-white px-1">Từ ngày</span>
+                <input type="date" name="tu_ngay" value="{{ request('tu_ngay') }}" class="w-full px-4 py-2 mt-1 border border-slate-200 bg-slate-50 hover:bg-white rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none transition-all text-sm text-slate-700">
+            </div>
+
+            <div class="sm:w-36 relative">
+                <span class="absolute text-[10px] uppercase font-bold text-slate-400 -top-2 left-3 bg-white px-1">Đến ngày</span>
+                <input type="date" name="den_ngay" value="{{ request('den_ngay') }}" class="w-full px-4 py-2 mt-1 border border-slate-200 bg-slate-50 hover:bg-white rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none transition-all text-sm text-slate-700">
+            </div>
+
+            <div class="flex gap-2 items-end">
+                <button type="submit" class="px-5 py-2 mt-1 bg-slate-800 hover:bg-slate-900 text-white font-medium rounded-xl text-sm transition-colors shadow-sm w-full sm:w-auto">
                     Lọc
                 </button>
-                <a href="{{ route('admin.phieu_muon.index') }}" class="px-4 py-2 bg-slate-100 text-slate-600 font-medium rounded-xl text-sm hover:bg-slate-200 transition-colors flex items-center">
+                @if(request('search') || request('trang_thai') || request('tu_ngay') || request('den_ngay')) 
+                <a href="{{ route('admin.phieu_muon.index') }}" class="px-4 py-2 bg-slate-100 text-slate-600 font-medium rounded-xl text-sm hover:bg-slate-200 transition-colors flex items-center mt-1" title="Xóa bộ lọc">
                     <i class="fa-solid fa-rotate-right"></i>
-                </a>
+                </a>          
+                @endif         
             </div>
+            
         </form>
     </div>
 
     <div class="bg-white border border-slate-200/80 shadow-sm rounded-2xl overflow-hidden flex flex-col">
         <div class="overflow-x-auto overflow-y-auto max-h-[calc(100vh-310px)]">
-            <table class="w-full text-left border-collapse whitespace-nowrap min-w-[900px]">
+            <table class="w-full text-left border-collapse min-w-[900px]">
                 <thead class="sticky top-0 z-10 shadow-[0_1px_0_0_#e2e8f0]">
                     <tr class="text-slate-500 text-[12px] font-bold uppercase tracking-wider">
                         <th class="px-6 py-4 bg-slate-50">Mã Phiếu</th>
                         <th class="px-6 py-4 bg-slate-50">Người Mượn</th>
                         <th class="px-6 py-4 bg-slate-50">Tổ Bộ Môn</th>
-                        <th class="px-6 py-4 bg-slate-50">Ngày Mượn</th>
-                        <th class="px-6 py-4 bg-slate-50">Ngày Trả</th> 
-                        <th class="px-6 py-4 bg-slate-50">Trạng Thái</th>
+                        <th class="px-6 py-4 text-center bg-slate-50">Ngày Mượn</th>
+                        <th class="px-6 py-4 text-center bg-slate-50">Ngày Trả</th>
+                        <th class="px-6 py-4 text-center bg-slate-50">Trạng Thái</th>
                         <th class="px-6 py-4 text-right bg-slate-50">Thao tác</th>
                     </tr>
                 </thead>
@@ -65,11 +80,11 @@
                     @forelse ($phieuMuons as $pm)
                         <tr class="hover:bg-slate-50/80 transition-colors group">
                             <td class="px-6 py-4 font-mono font-bold text-slate-800">{{ $pm->ma_phieu ?? '#PM-'.$pm->id }}</td>
-                            <td class="px-6 py-4"><p class="font-bold text-slate-900">{{ $pm->nguoiMuon->ten ?? 'Không xác định' }}</p></td>
+                            <td class="px-6 py-4 font-bold text-slate-900">{{ $pm->nguoiMuon->ten ?? 'Không xác định' }}</td>
                             <td class="px-6 py-4 font-medium text-slate-600">{{ $pm->toBoMon->ten_to ?? '---' }}</td>
-                            <td class="px-6 py-4 font-medium text-slate-600">{{ \Carbon\Carbon::parse($pm->ngay_muon)->format('d/m/Y') }}</td>
-                            <td class="px-6 py-4 font-medium text-slate-600">{{ $pm->ngay_tra ? \Carbon\Carbon::parse($pm->ngay_tra)->format('d/m/Y') : '---' }}</td>
-                            <td class="px-6 py-4">
+                            <td class="px-6 py-4 text-center font-medium">{{ \Carbon\Carbon::parse($pm->ngay_muon)->format('d/m/Y') }}</td>
+                            <td class="px-6 py-4 text-center font-medium">{{ $pm->ngay_tra ? \Carbon\Carbon::parse($pm->ngay_tra)->format('d/m/Y') : '---' }}</td>
+                            <td class="px-6 py-4 text-center">
                                 @if($pm->trang_thai->value === 'cho_duyet')
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200/60">
                                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Chờ duyệt
@@ -89,65 +104,38 @@
                                 @endif
                             </td>
                             <td class="px-6 py-4 text-right space-x-1">
-                                
-                                @if($pm->trang_thai->value === 'cho_duyet')
-                                    <div class="inline-flex items-center gap-2">
-                                        <a href="{{ route('admin.phieu_muon.show', $pm->id) }}" title="Xem chi tiết" class="w-8 h-8 rounded-lg flex items-center justify-center text-blue-600 bg-blue-50 border border-blue-200 hover:bg-blue-600 hover:text-white transition-all shadow-sm">
-                                            <i class="fa-regular fa-eye text-sm font-bold"></i>
-                                        </a>
-
-                                        @if(Auth::user()->vai_tro->value === 'admin' || Auth::user()->can('duyetPhieu', $pm))
-                                            <form action="{{ route('admin.phieu_muon.duyet', $pm->id) }}" method="POST" class="m-0">
-                                                @csrf @method('PATCH') <input type="hidden" name="action" value="approve">
-                                                <button type="submit" title="Duyệt phiếu" class="w-8 h-8 rounded-lg flex items-center justify-center text-emerald-600 bg-emerald-50 border border-emerald-200 hover:bg-emerald-500 hover:text-white transition-all shadow-sm">
-                                                    <i class="fa-solid fa-check text-sm font-bold"></i>
-                                                </button>
-                                            </form>
-                                            <form action="{{ route('admin.phieu_muon.duyet', $pm->id) }}" method="POST" class="m-0">
-                                                @csrf @method('PATCH') <input type="hidden" name="action" value="reject">
-                                                <button type="submit" title="Từ chối phiếu" class="w-8 h-8 rounded-lg flex items-center justify-center text-red-600 bg-red-50 border border-red-200 hover:bg-red-600 hover:text-white transition-all shadow-sm">
-                                                    <i class="fa-solid fa-xmark text-sm font-bold"></i>
-                                                </button>
-                                            </form>
-                                        @endif
-                                    </div>
-                                @else
-                                    <div class="inline-flex items-center gap-1">
-                                        <a href="{{ route('admin.phieu_muon.show', $pm->id) }}" title="Xem chi tiết" class="w-8 h-8 rounded-lg flex items-center justify-center text-blue-600 bg-blue-50 hover:bg-blue-600 hover:text-white transition-all shadow-sm">
-                                            <i class="fa-regular fa-eye text-sm"></i>
-                                        </a>
-                                        @if(Auth::user()->vai_tro->value === 'admin' || Auth::user()->can('update', $pm))
-                                            <a href="{{ route('admin.phieu_muon.edit', $pm->id) }}" title="Chỉnh sửa" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition-colors">
-                                                <i class="fa-solid fa-pen-to-square text-sm"></i>
-                                            </a>
-                                        @endif
-                                        @if(Auth::user()->vai_tro->value === 'admin' || Auth::user()->can('delete', $pm))
-                                            <button type="button" @click="openDeleteModal('{{ route('admin.phieu_muon.destroy', $pm->id) }}', 'Xóa phiếu mượn', 'Dữ liệu phiếu mượn này sẽ bị xóa vĩnh viễn.')" title="Xóa phiếu" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors">
-                                                <i class="fa-solid fa-trash-can text-sm"></i>
-                                            </button>
-                                        @endif
-                                    </div>
+                                <a href="{{ route('admin.phieu_muon.show', $pm->id) }}" class="w-8 h-8 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-colors inline-flex items-center justify-center" title="Xem chi tiết">
+                                    <i class="fa-regular fa-eye text-sm"></i>
+                                </a>
+                                @if(Auth::user()->vai_tro->value === 'admin' || Auth::user()->can('update', $pm))
+                                <a href="{{ route('admin.phieu_muon.edit', $pm->id) }}" class="w-8 h-8 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition-colors inline-flex items-center justify-center" title="Sửa phiếu">
+                                    <i class="fa-solid fa-pen-to-square text-sm"></i>
+                                </a>
                                 @endif
-
+                                @if(Auth::user()->vai_tro->value === 'admin' || Auth::user()->can('delete', $pm))
+                                <button @click="openDeleteModal('{{ route('admin.phieu_muon.destroy', $pm->id) }}', 'Xóa phiếu mượn', 'Bạn có chắc chắn muốn xóa phiếu mượn này? Dữ liệu sẽ không thể khôi phục.')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors inline-flex items-center justify-center" title="Xóa">
+                                    <i class="fa-solid fa-trash-can text-sm"></i>
+                                </button>
+                                @endif                           
                             </td>
                         </tr>
                     @empty
                         <tr>
                             <td colspan="7" class="px-6 py-16 text-center">
-                                <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-slate-100">
-                                    <i class="fa-solid fa-file-invoice text-3xl text-slate-300"></i>
+                                <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-slate-100">
+                                    <i class="fa-solid fa-file-invoice text-2xl text-slate-300"></i>
                                 </div>
-                                <h3 class="text-slate-800 font-bold mb-1">Không có dữ liệu</h3>
-                                <p class="text-slate-500 text-sm">Chưa có phiếu mượn nào khớp với điều kiện lọc.</p>
+                                <p class="text-slate-500 font-medium text-sm">Không tìm thấy phiếu mượn nào.</p>
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-        
+
         @if($phieuMuons->hasPages())
             <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 z-10 flex flex-col md:flex-row items-center justify-between gap-4">
+
                 <div class="text-center md:text-left">
                     <p class="text-sm text-slate-500 font-medium">
                         Hiển thị từ <span class="font-bold text-slate-800">{{ $phieuMuons->firstItem() }}</span> 
@@ -157,6 +145,7 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 flex-wrap justify-center">
+       
                     @if ($phieuMuons->onFirstPage())
                         <span class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-50 text-slate-300 border border-slate-100 cursor-not-allowed shadow-sm">
                             <i class="fa-solid fa-chevron-left text-[10px]"></i>

@@ -15,8 +15,7 @@ class ToBoMonController extends Controller
         $search = $request->input('search');
 
         $toBoMons = ToBoMon::query()
-            ->when($search, function ($query, $search) {
-                // Nhóm search theo tên tổ hoặc mô tả trên cùng một query
+            ->when($search, function ($query, $search) {                
                 $query->where('ten_to', 'like', "%{$search}%")
                     ->orWhere('mo_ta', 'like', "%{$search}%");
             })
@@ -56,7 +55,6 @@ class ToBoMonController extends Controller
         $toBoMon = ToBoMon::findOrFail($id);
 
         $validated = $request->validate([
-            // Bỏ qua unique của chính bản ghi đang sửa
             'ten_to' => 'required|string|max:255|unique:to_bo_mon,ten_to,' . $toBoMon->id,
             'mo_ta' => 'nullable|string',
         ]);
@@ -70,7 +68,6 @@ class ToBoMonController extends Controller
     {
         $toBoMon = ToBoMon::findOrFail($id);
 
-        // Chặn xóa nếu tổ vẫn còn dữ liệu liên kết ở các bảng khác
         if ($toBoMon->nguoiDungs()->count() > 0 ||
             $toBoMon->thietBis()->count() > 0 ||
             $toBoMon->phieuNhaps()->count() > 0 ||

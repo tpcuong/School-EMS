@@ -27,7 +27,6 @@ final class PortalController extends Controller
 
         $tongThietBi = $thietBiQuery->count();
 
-        // Clone query để tái sử dụng cùng scope filter sau khi đã gọi count()
         $thietBis = (clone $thietBiQuery)
             ->with('toBoMon')
             ->orderByDesc('id')
